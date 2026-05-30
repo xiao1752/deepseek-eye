@@ -59,9 +59,9 @@ hermes skills install view
 
 # 方式二：Git 克隆（从 GitHub 直接安装）
 # Windows:
-git clone https://github.com/Xiao1752/hermes-view-skill.git "%USERPROFILE%\AppData\Local\hermes\skills\hermes\view"
+git clone https://github.com/xiao1752/deepseek-eye.git "%USERPROFILE%\AppData\Local\hermes\skills\hermes\view"
 # macOS/Linux:
-git clone https://github.com/Xiao1752/hermes-view-skill.git ~/.hermes/skills/hermes/view
+git clone https://github.com/xiao1752/deepseek-eye.git ~/.hermes/skills/hermes/view
 
 # 方式三：手动下载并复制到 Hermes skills 目录
 # Windows: C:\Users\<用户名>\AppData\Local\hermes\skills\hermes\view\

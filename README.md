@@ -20,9 +20,9 @@ hermes skills install view
 
 # Option 2: Git clone from GitHub
 # Windows:
-git clone https://github.com/Xiao1752/hermes-view-skill.git "%USERPROFILE%\AppData\Local\hermes\skills\hermes\view"
+git clone https://github.com/xiao1752/deepseek-eye.git "%USERPROFILE%\AppData\Local\hermes\skills\hermes\view"
 # macOS/Linux:
-git clone https://github.com/Xiao1752/hermes-view-skill.git ~/.hermes/skills/hermes/view
+git clone https://github.com/xiao1752/deepseek-eye.git ~/.hermes/skills/hermes/view
 
 # Option 3: Tell your Agent
 ```
