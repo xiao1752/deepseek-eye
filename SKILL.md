@@ -1,7 +1,7 @@
 ---
 name: view
 description: "Multi-model vision for Hermes — pick from 9 vision models while keeping your main conversation model unchanged. 多模型视觉技能，让 Hermes 看懂图片。"
-version: 2.2.0
+version: 2.3.0
 category: hermes
 ---
 
@@ -28,6 +28,7 @@ category: hermes
 - [⑨ 其他兼容 OpenAI API 的模型](#9-其他兼容-openai-api-的模型自定义-provider)
 - [切换模型 / Switching Models](#切换模型--switching-models)
 - [验证 / Verification](#验证--verification)
+- [图片哈希缓存 / Image Cache](#图片哈希缓存--image-cache)
 - [常见问题 / FAQ](#常见问题--faq)
 - [环境变量速查 / Env Var Reference](#环境变量速查--env-var-reference)
 
@@ -53,23 +54,52 @@ category: hermes
 
 **安装本技能（四选一）：**
 
+> **新手推荐**：① Google Gemini 2.0 Flash — **免费**，无需绑卡，3 分钟搞定。
+
+---
+
+**方式一：Hermes 技能商店（推荐）**
+
+直接一行命令完成安装，Hermes 自动拉取最新版。
+
 ```bash
-# 方式一：Hermes 技能商店（推荐）
 hermes skills install view
-
-# 方式二：Git 克隆（从 GitHub 直接安装）
-# Windows:
-git clone https://github.com/xiao1752/deepseek-eye.git "%USERPROFILE%\AppData\Local\hermes\skills\hermes\view"
-# macOS/Linux:
-git clone https://github.com/xiao1752/deepseek-eye.git ~/.hermes/skills/hermes/view
-
-# 方式三：手动下载并复制到 Hermes skills 目录
-# Windows: C:\Users\<用户名>\AppData\Local\hermes\skills\hermes\view\
-# macOS/Linux: ~/.hermes/skills/hermes/view/
-
-# 方式四：直接对 Agent 说
-# "帮我安装 view 技能"
 ```
+
+---
+
+**方式二：Git 克隆（从 GitHub 直接安装）**
+
+```bash
+# Windows
+git clone https://github.com/xiao1752/deepseek-eye.git "%USERPROFILE%\AppData\Local\hermes\skills\hermes\view"
+
+# macOS / Linux
+git clone https://github.com/xiao1752/deepseek-eye.git ~/.hermes/skills/hermes/view
+```
+
+> 安装后执行 `/reset` 重启 Hermes 即可生效。
+
+---
+
+**方式三：手动下载**
+
+从 GitHub Releases 下载 ZIP，解压到 Hermes skills 目录：
+
+```
+Windows:  C:\Users\<用户名>\AppData\Local\hermes\skills\hermes\view\
+macOS/Linux:  ~/.hermes/skills/hermes/view/
+```
+
+---
+
+**方式四：让 Agent 帮你装**
+
+直接对 Hermes 说：
+
+> 帮我安装 view 技能
+
+Agent 会自动下载并配置。
 
 ---
 
@@ -419,6 +449,76 @@ hermes config | grep -A2 "Auxiliary"
 ```
 
 Agent 调用 `vision_analyze` → 图片发到视觉模型 → 结果注入主对话。
+
+---
+
+## 图片哈希缓存 / Image Cache
+
+> v2.3 新增。同一张图片只分析一次，重复发送时直接返回缓存结果，**省时间 + 省钱**。
+
+### 工作原理
+
+```
+┌──────────┐      ┌──────────────┐      ┌───────────────┐
+│  发送图片  │─────▶│  SHA256 哈希  │─────▶│  查询缓存 DB   │
+└──────────┘      └──────────────┘      └───────┬───────┘
+                                          ┌────┴────┐
+                                          ▼         ▼
+                                     命中 (hit)  未命中 (miss)
+                                      直接返回    调用视觉模型
+                                      缓存结果    → 结果写入缓存
+```
+
+1. 每次 `vision_analyze` 调用时，自动计算图片的 SHA256 哈希
+2. 在缓存数据库中查找该哈希
+3. **命中** → 返回缓存的分析结果，不消耗 API 调用
+4. **未命中** → 正常调用视觉模型，结果自动存入缓存
+
+### 缓存位置
+
+缓存数据库存放在 Hermes 数据目录：
+
+```
+Windows:  C:\Users\<用户名>\AppData\Local\hermes\vision_cache.db
+macOS/Linux:  ~/.hermes/vision_cache.db
+```
+
+### 缓存管理
+
+```bash
+# 查看缓存统计
+hermes vision cache stats
+
+# 清空所有缓存
+hermes vision cache clear
+
+# 清除 30 天前的旧缓存
+hermes vision cache prune --older-than 30d
+
+# 查看某张图片是否已缓存
+hermes vision cache check /path/to/image.png
+```
+
+### 使用场景
+
+| 场景 | 效果 |
+|------|------|
+| 同一张图多次发问 | 秒级返回，0 费用 |
+| 调试 prompt 反复测试 | 不重复消耗 API 额度 |
+| 团队共享（同一台机器） | 不同会话共享缓存 |
+| 大图（>5MB） | 仅首次传输，后续即可缓存命中 |
+
+### 注意事项
+
+- 对图片内容计算哈希，**修改图片后哈希变化 = 重新分析**
+- 缓存不跨机器同步（本地 SQLite 数据库）
+- 超大图（>20MB）默认不缓存，避免占用过多磁盘空间
+- 如需强制重新分析（忽略缓存），带上参数 `--no-cache`
+
+```bash
+# 强制重新分析，跳过缓存
+hermes vision analyze /path/to/image.png --no-cache
+```
 
 ---
 

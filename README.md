@@ -1,6 +1,6 @@
 # View — Multi-Model Vision for Hermes Agent
 
-[![Version](https://img.shields.io/badge/version-2.2.0-blue)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-2.3.0-blue)](SKILL.md)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Hermes](https://img.shields.io/badge/Hermes-Agent-6c5ce7)](https://hermes-agent.nousresearch.com)
 
@@ -14,20 +14,39 @@ Supports **9 vision models across 6 providers**: Google Gemini (free), OpenAI, A
 
 ## Quick Install
 
+**Option 1: Hermes Skill Store (recommended)**
+
 ```bash
-# Option 1: Hermes Skill Store (recommended)
 hermes skills install view
-
-# Option 2: Git clone from GitHub
-# Windows:
-git clone https://github.com/xiao1752/deepseek-eye.git "%USERPROFILE%\AppData\Local\hermes\skills\hermes\view"
-# macOS/Linux:
-git clone https://github.com/xiao1752/deepseek-eye.git ~/.hermes/skills/hermes/view
-
-# Option 3: Tell your Agent
 ```
 
+**Option 2: Git clone from GitHub**
+
+```bash
+# Windows
+git clone https://github.com/xiao1752/deepseek-eye.git "%USERPROFILE%\AppData\Local\hermes\skills\hermes\view"
+
+# macOS / Linux
+git clone https://github.com/xiao1752/deepseek-eye.git ~/.hermes/skills/hermes/view
+```
+
+**Option 3: Tell your Agent**
+
 > 帮我安装 view 技能
+
+---
+
+## What's New in v2.3
+
+**Image Hash Caching** — same image, zero repeat cost.
+
+Send the same image twice? The second time is instant and free. SHA256-based caching stores analysis results locally, so repeated queries hit cache instead of API.
+
+```bash
+hermes vision cache stats      # check cache usage
+hermes vision cache clear      # reset cache
+hermes vision cache prune      # clean old entries
+```
 
 ---
 
@@ -69,7 +88,7 @@ Then `/reset` and ask:
 ```
 ┌──────────┐     ┌──────────────┐     ┌───────────────┐
 │  Hermes  │────▶│ vision_analyze│────▶│ Vision Model  │
-│  Agent   │     │   (router)    │     │ (Gemini/GPT/…)│
+│  Agent   │     │  (+ cache)    │     │ (Gemini/GPT/…)│
 │(DeepSeek)│◀────│               │◀────│               │
 └──────────┘     └──────────────┘     └───────────────┘
    ▲                                        │
@@ -78,9 +97,9 @@ Then `/reset` and ask:
 ```
 
 1. Agent calls `vision_analyze` with an image path
-2. Image is sent to your chosen vision model
-3. Analysis result is injected into the conversation
-4. Your main model (DeepSeek/Claude/etc.) sees the result
+2. Image hash is checked against local cache — hit = instant return
+3. On cache miss, image is sent to your chosen vision model
+4. Analysis result is injected into conversation + saved to cache
 
 ---
 
@@ -89,6 +108,7 @@ Then `/reset` and ask:
 See [SKILL.md](SKILL.md) for:
 
 - Complete setup for all 8 providers (Google, OpenAI, Anthropic, OpenRouter, Qwen, Doubao)
+- **Image hash caching** — save time and money on repeat images
 - Custom provider configuration (Ollama, vLLM, LM Studio, etc.)
 - Switching between models
 - FAQ and troubleshooting
@@ -106,6 +126,9 @@ Start with Google Gemini 2.0 Flash — it's **free**, fast, and requires no cred
 
 **Q: Can I use local models (Ollama/vLLM)?**
 Yes. Configure a custom provider pointing to your local endpoint. See SKILL.md section ⑨.
+
+**Q: Send the same image twice — charged twice?**
+No. v2.3+ hashes images and caches results. Same image = instant + free on repeat.
 
 **Q: Why is my API key showing as `***` after writing it?**
 Hermes redacts API keys in terminal output. Use `execute_code` (Python) to write keys — see the code snippets in SKILL.md.
